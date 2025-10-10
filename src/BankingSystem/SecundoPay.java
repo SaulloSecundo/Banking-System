@@ -4,12 +4,13 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 public class SecundoPay {
-
+	
+	private static ArrayList<Conta> contas = new ArrayList<Conta>();
+	
 	public static void main(String[] args) {
 		
 		Scanner leitor = new Scanner(System.in);
 		
-		ArrayList<Conta> contas = new ArrayList<Conta>();
 		boolean menu = true;
 		
 		System.out.println("\n<<<<<<<<<<<<<<<<<<<  BEM VINDO AO BANCO SECUNDOPAY  >>>>>>>>>>>>>>>>>>>");
@@ -66,24 +67,19 @@ public class SecundoPay {
 					System.out.println("Informe o número da conta: ");
 					int num_conta_deposito = leitor.nextInt();
 					
-					boolean conta_deposito_existe = false;
+					Conta conta_deposito = busca_contas(num_conta_deposito);
 					
-					for(Conta conta : contas) {
-						if(conta.getConta() == num_conta_deposito) {
-							System.out.println("Informe o valor que deseja depositar: ");
-							double valor = leitor.nextDouble();
-							
-							if(conta.depositar(valor)) {
-								System.out.println("Depósito realizado com sucesso!\n");
-							}else {
-								System.out.println("Falha na operação. Verifique a validade do valor fornecido.\n");
-							}
-							conta_deposito_existe = true;
-						}
-					}
-					
-					if(!conta_deposito_existe) {
+					if(conta_deposito == null) {
 						System.out.println("Falha na operação. A conta informada não existe.\n");
+					}else {
+						System.out.println("Informe o valor que deseja depositar: ");
+						double valor = leitor.nextDouble();
+						
+						if(conta_deposito.depositar(valor)) {
+							System.out.println("Depósito realizado com sucesso!\n");
+						}else {
+							System.out.println("Falha na operação. Verifique a validade do valor fornecido.\n");
+						}
 					}
 					
 					break;
@@ -93,25 +89,20 @@ public class SecundoPay {
 					System.out.println("Informe o número da conta: ");
 					int num_conta_saque = leitor.nextInt();
 					
-					boolean conta_saque_existe = false;
+					Conta conta_saque = busca_contas(num_conta_saque);
 					
-					for(Conta conta : contas) {
-						if(conta.getConta() == num_conta_saque) {
-							System.out.println("Informe o valor que deseja sacar: ");
-							double valor = leitor.nextDouble();
-							
-							if(conta.sacar(valor)) {
-								System.out.println("Saque realizado com sucesso!\n");
-							}else {
-								System.out.println("Saldo insuficiente!.\n");
-								System.out.println("Em caso de conta corrente, a taxa aplicada no valor do saque pode tornar o total a ser sacado maior que o saldo atual disponível. \n");
-							}
-							conta_saque_existe = true;
-						}
-					}
-					
-					if(!conta_saque_existe) {
+					if(conta_saque == null){
 						System.out.println("Falha na operação. A conta informada não existe.\n");
+					}else {
+						System.out.println("Informe o valor que deseja sacar: ");
+						double valor = leitor.nextDouble();
+						
+						if(conta_saque.sacar(valor)) {
+							System.out.println("Saque realizado com sucesso!\n");
+						}else {
+							System.out.println("Saldo insuficiente!.\n");
+							System.out.println("Em caso de conta corrente, a taxa aplicada no valor do saque pode tornar o total a ser sacado maior que o saldo atual disponível. \n");
+						}
 					}
 					
 					break;
@@ -123,23 +114,9 @@ public class SecundoPay {
 					System.out.println("Informe o número da conta de destino: ");
 					int num_conta_destino = leitor.nextInt();
 					
-					Conta contaOrigem = null;
+					Conta contaOrigem = busca_contas(num_conta_origem);
+					Conta contaDestino = busca_contas(num_conta_destino);
 					
-					for (Conta c : contas) {
-					    if (c.getConta() == num_conta_origem) {
-					    	contaOrigem = c;
-					        break;
-					    }
-					}
-					
-					Conta contaDestino = null;
-					
-					for (Conta c : contas) {
-					    if (c.getConta() == num_conta_destino) {
-					    	contaDestino = c;
-					        break;
-					    }
-					}
 					
 					if(contaOrigem == null || contaDestino == null) {
 						System.out.println("Falha na operação. Verifique a existência das contas informadas.\n");
@@ -159,7 +136,7 @@ public class SecundoPay {
 					for(Conta conta : contas) {
 						System.out.println("Número da conta: " + conta.getConta());
 						System.out.println("Cliente: " + conta.getCliente());
-						System.out.println("Saldo atual: R$" + conta.getSaldo());
+						System.out.println("Saldo atual: R$ " + conta.getSaldo());
 						System.out.println("Tipo da conta: " + conta.tipoConta());
 						System.out.println("\n_________________________________________________________________________________\n");
 					}
@@ -200,5 +177,15 @@ public class SecundoPay {
 		}
 		
 	}
+	
+	private static Conta busca_contas(int num) {
+		
+        for (Conta c : contas) {
+            if (c.getConta() == num) {
+                return c;
+            }
+        }
+        return null;
+    }
 
 }
